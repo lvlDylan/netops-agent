@@ -6,13 +6,17 @@ import (
 	"netops-agent/internal/identity"
 	"netops-agent/internal/logging"
 	"netops-agent/internal/sender"
+	"os"
+	"os/signal"
+	"syscall"
 	"time"
 )
 
-const AgentVersion = "0.0.1-ALPHA"
+const AgentVersion = "0.1.2-ALPHA"
 
 func main() {
-	apiURL := flag.String("api", "http://localhost:8080", "URL racine de l'API")
+	apiURL := flag.String("api", "ws://localhost:8080", "URL racine de l'API")
+	authToken := flag.String("auth", "", "Authentication token")
 	verbose := flag.Bool("v", false, "Activer les logs debugs")
 	logFile := flag.Bool("log-file", true, "Activer la sortie de log sur le fichier log temporaire")
 	flag.Parse()
@@ -30,20 +34,40 @@ func main() {
 	}
 	logger.Info("machine identifiée: %s", deviceID)
 
-	httpSender := sender.New(*apiURL)
-	ticker := time.NewTicker(30 * time.Second)
+	col, err := collector.NewCollector(deviceID, AgentVersion)
+	if err != nil {
+		logger.Error("échec de l'initialisation du collecteur: %v", err)
+	}
+
+	s := sender.New(*apiURL, deviceID, *authToken, col.Identity())
+	defer func() {
+		logger.Info("fermeture du websocket")
+		_ = s.Close()
+	}()
+
+	runJob(col, s, logger)
+
+	ticker := time.NewTicker(1 * time.Second)
 	defer ticker.Stop()
 
-	runJob(deviceID, httpSender, logger)
-	for range ticker.C {
-		runJob(deviceID, httpSender, logger)
+	quit := make(chan os.Signal, 1)
+	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
+
+	for {
+		select {
+		case <-ticker.C:
+
+			runJob(col, s, logger)
+		case <-quit:
+			return
+		}
 	}
 }
 
-func runJob(deviceID string, s *sender.Sender, log *logging.Logger) {
+func runJob(col *collector.Collector, s *sender.Sender, log *logging.Logger) {
 	log.Debug("début de la collecte des métriques...")
 
-	payload, err := collector.Collect(deviceID, AgentVersion)
+	payload, err := col.Collect()
 	if err != nil {
 		log.Error("erreur lors de la collecte système: %v", err)
 		return
