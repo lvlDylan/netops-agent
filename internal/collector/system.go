@@ -21,12 +21,15 @@ func collectIdentity(agentVersion string) (Identity, error) {
 	}
 
 	return Identity{
-		Hostname:      hostInfo.Hostname,
-		OS:            hostInfo.OS,
-		Platform:      platformStr,
-		Arch:          runtime.GOARCH,
-		IPAddress:     getLocalIP(),
-		AgentVersion:  agentVersion,
-		UptimeSeconds: hostInfo.Uptime,
+		Hostname:     hostInfo.Hostname,
+		OS:           hostInfo.OS,
+		Platform:     platformStr,
+		Arch:         runtime.GOARCH,
+		IPAddress:    getLocalIP(),
+		AgentVersion: agentVersion,
 	}, nil
+}
+
+func collectUptime() (uint64, error) {
+	return host.Uptime()
 }

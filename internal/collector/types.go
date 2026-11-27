@@ -3,13 +3,12 @@ package collector
 import "time"
 
 type Identity struct {
-	Hostname      string `json:"hostname"`
-	OS            string `json:"os"`
-	Platform      string `json:"platform"`
-	Arch          string `json:"arch"`
-	IPAddress     string `json:"ip_address"`
-	AgentVersion  string `json:"agent_version"`
-	UptimeSeconds uint64 `json:"uptime_seconds"`
+	Hostname     string `json:"hostname"`
+	OS           string `json:"os"`
+	Platform     string `json:"platform"`
+	Arch         string `json:"arch"`
+	IPAddress    string `json:"ip_address"`
+	AgentVersion string `json:"agent_version"`
 }
 
 type CPUMetrics struct {
@@ -31,14 +30,14 @@ type DiskMetrics struct {
 }
 
 type Metrics struct {
-	CPU    CPUMetrics    `json:"cpu"`
-	Memory MemoryMetrics `json:"memory"`
-	Disk   []DiskMetrics `json:"disk"`
+	UptimeSeconds uint64        `json:"uptime_seconds"`
+	CPU           CPUMetrics    `json:"cpu"`
+	Memory        MemoryMetrics `json:"memory"`
+	Disk          []DiskMetrics `json:"disk"`
 }
 
 type Payload struct {
 	DeviceID string    `json:"device_id"`
 	SendAt   time.Time `json:"send_at"`
-	Identity Identity  `json:"identity"`
 	Metrics  Metrics   `json:"metrics"`
 }

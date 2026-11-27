@@ -5,10 +5,31 @@ import (
 	"time"
 )
 
-func Collect(deviceID string, agentVersion string) (*Payload, error) {
-	identity, err := collectIdentity(agentVersion)
+type Collector struct {
+	deviceID string
+	identity Identity
+}
+
+func NewCollector(deviceID string, agentVersion string) (*Collector, error) {
+	id, err := collectIdentity(agentVersion)
 	if err != nil {
-		return nil, fmt.Errorf("échec collecte identitée: %w", err)
+		return nil, fmt.Errorf("échec collecte identité: %w", err)
+	}
+
+	return &Collector{
+		deviceID: deviceID,
+		identity: id,
+	}, nil
+}
+
+func (c *Collector) Identity() Identity {
+	return c.identity
+}
+
+func (c *Collector) Collect() (*Payload, error) {
+	uptime, err := collectUptime()
+	if err != nil {
+		return nil, fmt.Errorf("échec collecte uptime: %w", err)
 	}
 
 	cpuMetrics, err := collectCPU()
@@ -27,13 +48,13 @@ func Collect(deviceID string, agentVersion string) (*Payload, error) {
 	}
 
 	return &Payload{
-		DeviceID: deviceID,
+		DeviceID: c.deviceID,
 		SendAt:   time.Now().UTC(),
-		Identity: identity,
 		Metrics: Metrics{
-			CPU:    cpuMetrics,
-			Memory: memMetrics,
-			Disk:   diskMetrics,
+			UptimeSeconds: uptime,
+			CPU:           cpuMetrics,
+			Memory:        memMetrics,
+			Disk:          diskMetrics,
 		},
 	}, nil
 }
