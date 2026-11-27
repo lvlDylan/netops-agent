@@ -47,7 +47,7 @@ func main() {
 
 	runJob(col, s, logger)
 
-	ticker := time.NewTicker(1 * time.Second)
+	ticker := time.NewTicker(20 * time.Second)
 	defer ticker.Stop()
 
 	quit := make(chan os.Signal, 1)
