@@ -14,12 +14,12 @@ Agent léger écrit en Go permettant de collecter les métriques système (CPU, 
 
 ## Paramètres & Configuration
 
-L'agent se configure via des **variables d'environnement** (ou des flags CLI selon ton `main.go`) :
+L'agent se configure via des **variables d'environnement** :
 
 | Variable | Obligatoire | Exemple | Description |
 | :--- | :---: | :--- | :--- |
-| `NETOPS_WS_URL` *(ou `API_URL`)* | **Oui** | `ws://127.0.0.1:8080/ws/agent` | URL WebSocket de l'endpoint agent de l'API |
-| `NETOPS_AUTH_TOKEN` *(ou `AUTH_TOKEN`)* | **Oui** | `mon_token_secret` | Jeton envoyé dans l'en-tête `X-Netops-Authorization` |
+| `api`| **Oui** | `ws://127.0.0.1:8080` | URL WebSocket de l'endpoint agent de l'API |
+| `auth` | **Oui** | `mon_token_secret` | Jeton envoyé dans l'en-tête `X-Netops-Authorization` |
 | `LOG_LEVEL` | Non | `info` | Niveau de logs (`debug`, `info`, `error`) |
 
 > **Identifiant unique (`device_id`) :** Au premier lancement, l'agent génère et sauvegarde automatiquement son UUID localement (via le package `identity`) afin d'être reconnu de manière persistante par l'API.
