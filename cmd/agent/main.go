@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-const AgentVersion = "0.1.2-ALPHA"
+const AgentVersion = "1.0.0-BETA"
 
 func main() {
 	apiURL := flag.String("api", "ws://localhost:8080", "URL racine de l'API")
