@@ -32,7 +32,7 @@ func (s *Sender) connect(ctx context.Context) error {
 		HTTPHeader: http.Header{
 			"X-User-Agent":           []string{"netops-agent"},
 			"X-Device-ID":            []string{s.deviceID},
-			"X-Netops-Authorization": []string{},
+			"X-Netops-Authorization": []string{s.authToken},
 		},
 	}
 

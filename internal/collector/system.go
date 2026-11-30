@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"runtime"
 
+	"github.com/shirou/gopsutil/v3/cpu"
 	"github.com/shirou/gopsutil/v3/host"
 )
 
@@ -20,6 +21,11 @@ func collectIdentity(agentVersion string) (Identity, error) {
 		platformStr = fmt.Sprintf("%s (kernel %s)", hostInfo.Platform, hostInfo.KernelVersion)
 	}
 
+	cpuCores, err := cpu.Counts(true)
+	if err != nil {
+		cpuCores = 1
+	}
+
 	return Identity{
 		Hostname:     hostInfo.Hostname,
 		OS:           hostInfo.OS,
@@ -27,6 +33,7 @@ func collectIdentity(agentVersion string) (Identity, error) {
 		Arch:         runtime.GOARCH,
 		IPAddress:    getLocalIP(),
 		AgentVersion: agentVersion,
+		CPUCores:     cpuCores,
 	}, nil
 }
 

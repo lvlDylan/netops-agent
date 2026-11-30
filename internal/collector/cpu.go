@@ -14,13 +14,7 @@ func collectCPU() (CPUMetrics, error) {
 		cpuUsage = cpuPercent[0]
 	}
 
-	cpuCores, err := cpu.Counts(true)
-	if err != nil {
-		cpuCores = 1
-	}
-
 	return CPUMetrics{
 		UsagePercent: roundFloat(cpuUsage, 2),
-		Cores:        cpuCores,
 	}, nil
 }
